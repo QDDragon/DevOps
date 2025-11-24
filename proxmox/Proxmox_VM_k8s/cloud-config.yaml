@@ -1,0 +1,27 @@
+#cloud-config
+ssh_pwauth: true
+
+chpasswd:
+  list: |
+    ubuntu:123
+  expire: false
+
+users:
+  - default
+  - name: ansible
+    groups: [sudo]
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - ${SSH_KEY}
+    sudo: ALL=(ALL) NOPASSWD:ALL
+
+packages:
+  - qemu-guest-agent
+  - net-tools
+  - nfs-common
+  - vim
+
+runcmd:
+  - systemctl enable qemu-guest-agent
+  - systemctl start qemu-guest-agent
+  - echo "cloud-init complete" > /tmp/cloud-init.done
